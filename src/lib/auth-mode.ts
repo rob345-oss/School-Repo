@@ -1,0 +1,12 @@
+/** Local development: no login wall; re-enable auth before shipping. */
+
+export function isAuthDisabled(): boolean {
+  const v = process.env.NEXT_PUBLIC_AUTH_DISABLED?.trim().toLowerCase();
+  return v === "true" || v === "1" || v === "yes";
+}
+
+/** UUID of an existing auth.users row — copy from Supabase Dashboard → Authentication → Users. */
+export function getDevUserId(): string | undefined {
+  const id = process.env.NEXT_PUBLIC_AUTH_DEV_USER_ID?.trim();
+  return id || undefined;
+}
