@@ -607,7 +607,7 @@ export async function logFocusSession(payload: {
   revalidatePath("/dashboard");
 }
 
-// --- Files (server — works with normal sessions and AUTH_DISABLED + service role) ---
+// --- Files (server — works with normal sessions and AUTH_DISABLED + admin client) ---
 
 export async function uploadSchoolFiles(formData: FormData) {
   const { supabase, user } = await requireUser();

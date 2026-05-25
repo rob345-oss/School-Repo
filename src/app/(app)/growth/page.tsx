@@ -26,6 +26,7 @@ export default async function GrowthDashboardPage() {
     { data: focusRows },
     { data: goals },
     { data: captures },
+    { data: openTodos },
   ] = await Promise.all([
     supabase.from("habits").select("id, cadence").eq("user_id", user.id),
     supabase
@@ -48,6 +49,13 @@ export default async function GrowthDashboardPage() {
       .select("id")
       .eq("user_id", user.id)
       .eq("archived", false),
+    supabase
+      .from("growth_todos")
+      .select("id, title, due_date")
+      .eq("user_id", user.id)
+      .eq("done", false)
+      .order("created_at", { ascending: false })
+      .limit(6),
   ]);
 
   const habitCount = habits?.length ?? 0;
@@ -67,6 +75,9 @@ export default async function GrowthDashboardPage() {
   const links = [
     { href: "/growth/habits", label: "Habits" },
     { href: "/growth/goals", label: "Goals" },
+    { href: "/growth/business", label: "Business ideas" },
+    { href: "/growth/todos", label: "Todos" },
+    { href: "/growth/calendar", label: "Calendar" },
     { href: "/growth/capture", label: "Capture" },
     { href: "/growth/review", label: "Weekly review" },
     { href: "/focus", label: "Deep work" },
@@ -127,6 +138,47 @@ export default async function GrowthDashboardPage() {
             </GrowthLinkPill>
           ))}
         </div>
+      </div>
+
+      <div>
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--growth-ink-muted)]">
+          Todos
+        </p>
+        <GrowthPanel padding="md" className="space-y-3">
+          {!openTodos?.length ? (
+            <p className="text-sm text-[var(--growth-ink-muted)]">
+              No open todos.{" "}
+              <Link
+                href="/growth/todos"
+                className="font-medium text-[var(--growth-ring)] underline-offset-4 hover:underline"
+              >
+                Add one
+              </Link>
+            </p>
+          ) : (
+            <>
+              <ul className="space-y-2 text-sm">
+                {openTodos.map((t) => (
+                  <li
+                    key={t.id}
+                    className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--growth-surface-border)] pb-2 last:border-0 last:pb-0"
+                  >
+                    <span className="font-medium text-[var(--growth-ink)]">{t.title}</span>
+                    {t.due_date ? (
+                      <span className="text-[var(--growth-ink-muted)]">Due {t.due_date}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/growth/todos"
+                className="inline-flex text-sm font-medium text-[var(--growth-ring)] underline-offset-4 hover:underline"
+              >
+                Manage todos
+              </Link>
+            </>
+          )}
+        </GrowthPanel>
       </div>
 
       <GrowthPanel padding="md" className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">

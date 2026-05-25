@@ -1,4 +1,5 @@
 import { addDays, format } from "date-fns";
+import type { PostgrestError } from "@supabase/supabase-js";
 
 import { GrowthPageHeader } from "@/components/growth/growth-page-header";
 import { GrowthPanel, GrowthPanelTitle } from "@/components/growth/growth-panel";
@@ -11,18 +12,27 @@ import { computeGrowthScore } from "@/lib/scoring";
 
 export const dynamic = "force-dynamic";
 
+function assertQueryOk(
+  context: string,
+  result: { error: PostgrestError | null },
+): void {
+  if (result.error) {
+    throw new Error(`${context}: ${result.error.message} (${result.error.code})`);
+  }
+}
+
 export default async function GrowthInsightsPage() {
   const { supabase, user } = await requireUser();
   const weekAgo = addDays(new Date(), -7).toISOString();
   const weekStart = format(addDays(new Date(), -7), "yyyy-MM-dd");
 
   const [
-    { data: habits },
-    { data: logsWeek },
-    { data: focusRows },
-    { data: activeGoals },
-    { data: ideas },
-    { data: experiments },
+    habitsRes,
+    logsWeekRes,
+    focusRowsRes,
+    activeGoalsRes,
+    ideasRes,
+    experimentsRes,
   ] = await Promise.all([
     supabase.from("habits").select("id, cadence").eq("user_id", user.id),
     supabase
@@ -48,6 +58,20 @@ export default async function GrowthInsightsPage() {
       .select("id")
       .eq("user_id", user.id),
   ]);
+
+  assertQueryOk("Could not load habits", habitsRes);
+  assertQueryOk("Could not load habit logs", logsWeekRes);
+  assertQueryOk("Could not load focus sessions", focusRowsRes);
+  assertQueryOk("Could not load goals", activeGoalsRes);
+  assertQueryOk("Could not load business ideas", ideasRes);
+  assertQueryOk("Could not load experiments", experimentsRes);
+
+  const habits = habitsRes.data;
+  const logsWeek = logsWeekRes.data;
+  const focusRows = focusRowsRes.data;
+  const activeGoals = activeGoalsRes.data;
+  const ideas = ideasRes.data;
+  const experiments = experimentsRes.data;
 
   const habitCount = habits?.length ?? 0;
   const expected = sumExpectedHabitSlotsPerWeek(habits ?? []);

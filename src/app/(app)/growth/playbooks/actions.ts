@@ -1,8 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { PostgrestError } from "@supabase/supabase-js";
 
 import { requireUser } from "@/lib/auth";
+
+function throwDbError(context: string, error: PostgrestError) {
+  throw new Error(`${context}: ${error.message} (${error.code})`);
+}
 
 export async function createPlaybook(formData: FormData) {
   const { supabase, user } = await requireUser();
@@ -32,18 +37,28 @@ export async function addPlaybookStep(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   if (!title) return;
 
-  const { count } = await supabase
+  const { data: tail, error: tailError } = await supabase
     .from("playbook_steps")
-    .select("id", { count: "exact", head: true })
-    .eq("playbook_id", playbookId);
+    .select("position")
+    .eq("playbook_id", playbookId)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (tailError) throwDbError("Could not read playbook steps", tailError);
 
-  const { error } = await supabase.from("playbook_steps").insert({
-    playbook_id: playbookId,
-    title,
-    body: String(formData.get("body") ?? "") || null,
-    position: (count ?? 0) + 1,
-  });
-  if (error) throw error;
+  const position = (tail?.position ?? 0) + 1;
+  const bodyRaw = String(formData.get("body") ?? "").trim();
+
+  const row: {
+    playbook_id: string;
+    title: string;
+    position: number;
+    body?: string | null;
+  } = { playbook_id: playbookId, title, position };
+  if (bodyRaw) row.body = bodyRaw;
+
+  const { error } = await supabase.from("playbook_steps").insert(row);
+  if (error) throwDbError("Could not add playbook step", error);
   revalidatePath("/growth/playbooks");
   revalidatePath(`/growth/playbooks/${playbookId}`);
 }

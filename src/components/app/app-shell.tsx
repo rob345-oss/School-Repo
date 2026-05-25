@@ -17,15 +17,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const setMode = useAppModeStore((s) => s.setMode);
 
   React.useEffect(() => {
+    void useAppModeStore.persist.rehydrate();
+  }, []);
+
+  React.useEffect(() => {
     if (pathname.startsWith("/growth")) {
       setMode("growth");
     } else if (pathname.startsWith("/ironman")) {
       setMode("ironman");
+    } else if (pathname.startsWith("/finance")) {
+      setMode("finance");
+    } else {
+      setMode("school");
     }
   }, [pathname, setMode]);
 
   const growthChrome = pathname.startsWith("/growth");
   const ironmanChrome = pathname.startsWith("/ironman");
+  const financeChrome = pathname.startsWith("/finance");
 
   return (
     <div className="flex min-h-svh w-full">
@@ -39,6 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             "relative flex-1 overflow-auto px-4 pb-24 pt-4 md:px-8 md:pb-8 md:pt-6",
             growthChrome && "growth-os-canvas",
             ironmanChrome && "ironman-cc-canvas",
+            financeChrome && "finance-cc-canvas",
           )}
         >
           {children}
@@ -50,8 +60,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function QuickAddFabWrapper() {
-  const mode = useAppModeStore((s) => s.mode);
-  if (mode === "growth" || mode === "ironman") return null;
+  const pathname = usePathname();
+  if (
+    pathname.startsWith("/growth") ||
+    pathname.startsWith("/ironman") ||
+    pathname.startsWith("/finance")
+  ) {
+    return null;
+  }
   return <QuickAddFab />;
 }
 
@@ -65,6 +81,7 @@ function QuickAddFab() {
         className="pointer-events-auto size-14 rounded-2xl shadow-lg"
         aria-label="Quick add"
         type="button"
+        suppressHydrationWarning
         onClick={() => setOpen(true)}
       >
         <Plus className="size-7" />

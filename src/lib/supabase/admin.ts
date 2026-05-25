@@ -30,15 +30,17 @@ function jwtProjectRef(jwt: string): string | undefined {
   }
 }
 
-/** Server-only. Bypasses RLS — use only with AUTH_DEV_USER_ID scoping in app code or solo dev DB. */
-export function createServiceRoleClient() {
+/** Server-only Supabase client using SUPABASE_SECRET_KEY. Never expose in the browser. */
+export function createAdminClient() {
   // Prefer SUPABASE_URL: NEXT_PUBLIC_* can be compile-inlined from an older dev session (stale project ref).
   const url =
     process.env.SUPABASE_URL?.trim() ?? process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const key =
+    process.env.SUPABASE_SECRET_KEY?.trim() ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) {
     throw new Error(
-      "Missing SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) or SUPABASE_SERVICE_ROLE_KEY",
+      "Missing SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) and SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY)",
     );
   }
 
@@ -46,7 +48,7 @@ export function createServiceRoleClient() {
   const keyRef = jwtProjectRef(key);
   if (urlRef && keyRef && urlRef !== keyRef) {
     throw new Error(
-      `SUPABASE_SERVICE_ROLE_KEY is for Supabase project "${keyRef}" but the Supabase URL is project "${urlRef}". Use keys from the same project (Dashboard → Settings → API). Prefer SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY on the server.`,
+      `Supabase secret key is for project "${keyRef}" but the Supabase URL is project "${urlRef}". Use keys from the same project (Dashboard → Settings → API). Prefer SUPABASE_URL + SUPABASE_SECRET_KEY on the server.`,
     );
   }
 

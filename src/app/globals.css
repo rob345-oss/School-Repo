@@ -233,6 +233,43 @@
     box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.35);
   }
 
+  /* FullCalendar inside Growth OS */
+  .growth-os-root .growth-calendar-fc .fc {
+    --fc-border-color: var(--growth-surface-border);
+    --fc-button-bg-color: oklch(1 0 0 / 0.5);
+    --fc-button-border-color: var(--growth-surface-border);
+    --fc-button-text-color: var(--growth-ink);
+    --fc-button-hover-bg-color: oklch(0.72 0.14 175 / 0.12);
+    --fc-button-active-bg-color: oklch(0.72 0.14 175 / 0.2);
+    --fc-today-bg-color: oklch(0.72 0.14 175 / 0.08);
+    --fc-neutral-bg-color: oklch(1 0 0 / 0.35);
+    --fc-page-bg-color: transparent;
+    --fc-list-event-hover-bg-color: oklch(0.72 0.14 175 / 0.06);
+    color: var(--growth-ink);
+  }
+
+  .growth-os-root .growth-calendar-fc .fc .fc-col-header-cell,
+  .growth-os-root .growth-calendar-fc .fc .fc-timegrid-axis,
+  .growth-os-root .growth-calendar-fc .fc .fc-timegrid-slot-label {
+    color: var(--growth-ink-muted);
+  }
+
+  .growth-os-root .growth-calendar-fc .fc .fc-toolbar-title {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--growth-ink);
+  }
+
+  .dark .growth-os-root .growth-calendar-fc .fc {
+    --fc-button-bg-color: oklch(0.22 0.02 250 / 0.6);
+    --fc-button-border-color: var(--growth-surface-border);
+    --fc-button-text-color: var(--growth-ink);
+    --fc-button-hover-bg-color: oklch(0.55 0.12 175 / 0.25);
+    --fc-button-active-bg-color: oklch(0.55 0.12 175 / 0.35);
+    --fc-today-bg-color: oklch(0.55 0.12 175 / 0.15);
+    --fc-neutral-bg-color: oklch(0.18 0.02 250 / 0.5);
+  }
+
   .dark .growth-nav-active {
     background: linear-gradient(
       135deg,
@@ -370,5 +407,125 @@
       oklch(0.48 0.12 250 / 0.22)
     );
     box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07);
+  }
+
+  /* —— Personal Finance OS —— */
+  .finance-cc-canvas {
+    background:
+      radial-gradient(
+        ellipse 115% 65% at 0% -15%,
+        oklch(0.93 0.06 270 / 0.45),
+        transparent 56%
+      ),
+      radial-gradient(
+        ellipse 85% 50% at 100% 5%,
+        oklch(0.94 0.04 295 / 0.28),
+        transparent 52%
+      ),
+      oklch(0.997 0.004 260);
+  }
+
+  .dark .finance-cc-canvas {
+    background:
+      radial-gradient(
+        ellipse 100% 58% at 0% -8%,
+        oklch(0.38 0.1 270 / 0.32),
+        transparent 58%
+      ),
+      radial-gradient(
+        ellipse 80% 48% at 100% 8%,
+        oklch(0.34 0.08 295 / 0.2),
+        transparent 50%
+      ),
+      oklch(0.13 0.022 260);
+  }
+
+  .finance-os-root {
+    --fin-ring: oklch(0.62 0.19 280);
+    --fin-ring-soft: oklch(0.62 0.19 280 / 0.28);
+    --fin-ink: oklch(0.2 0.03 260);
+    --fin-ink-muted: oklch(0.44 0.02 260);
+    --fin-surface: oklch(1 0 0 / 0.56);
+    --fin-surface-border: oklch(0 0 0 / 0.07);
+    letter-spacing: -0.015em;
+  }
+
+  .dark .finance-os-root {
+    --fin-ring: oklch(0.72 0.14 280);
+    --fin-ring-soft: oklch(0.72 0.14 280 / 0.22);
+    --fin-ink: oklch(0.97 0.01 95);
+    --fin-ink-muted: oklch(0.72 0.02 95);
+    --fin-surface: oklch(0.2 0.02 260 / 0.48);
+    --fin-surface-border: oklch(1 0 0 / 0.09);
+  }
+
+  .finance-sidebar {
+    background: linear-gradient(
+      168deg,
+      oklch(0.99 0.006 260) 0%,
+      oklch(0.97 0.03 280 / 0.35) 55%,
+      oklch(0.975 0.02 295 / 0.22) 100%
+    );
+    border-right-color: oklch(0 0 0 / 0.06) !important;
+  }
+
+  .dark .finance-sidebar {
+    background: linear-gradient(
+      168deg,
+      oklch(0.16 0.03 260) 0%,
+      oklch(0.14 0.05 280 / 0.32) 55%,
+      oklch(0.15 0.04 295 / 0.22) 100%
+    );
+    border-right-color: oklch(1 0 0 / 0.07) !important;
+  }
+
+  .finance-header {
+    background: oklch(0.996 0.005 260 / 0.72);
+    border-bottom-color: oklch(0 0 0 / 0.06);
+  }
+
+  .dark .finance-header {
+    background: oklch(0.14 0.022 260 / 0.68);
+    border-bottom-color: oklch(1 0 0 / 0.08);
+  }
+
+  .finance-panel-surface {
+    background: var(--fin-surface);
+    border: 1px solid var(--fin-surface-border);
+    box-shadow:
+      0 1px 2px oklch(0 0 0 / 0.04),
+      0 12px 40px oklch(0.45 0.12 280 / 0.06);
+    backdrop-filter: blur(16px);
+  }
+
+  .dark .finance-panel-surface {
+    box-shadow:
+      0 1px 2px oklch(0 0 0 / 0.22),
+      0 16px 48px oklch(0 0 0 / 0.35);
+  }
+
+  .finance-nav-active {
+    background: linear-gradient(
+      135deg,
+      oklch(0.62 0.16 280 / 0.2),
+      oklch(0.58 0.12 295 / 0.14)
+    );
+    color: var(--fin-ink);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.38);
+  }
+
+  .dark .finance-nav-active {
+    background: linear-gradient(
+      135deg,
+      oklch(0.52 0.14 280 / 0.36),
+      oklch(0.46 0.12 295 / 0.22)
+    );
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06);
+  }
+
+  .finance-stat-value {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1;
   }
 }

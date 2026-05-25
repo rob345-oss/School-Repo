@@ -1,6 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useMemo, useState, useTransition } from "react";
+import { format } from "date-fns";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
@@ -31,6 +33,8 @@ export type FieldDef = {
     | "url"
     | "checkbox"
     | "select";
+  /** When true, empty values block create/update with a toast. */
+  required?: boolean;
   placeholder?: string;
   options?: { value: string; label: string }[];
 };
@@ -48,6 +52,14 @@ function preparePayload(
       else {
         const n = Number(v);
         v = Number.isFinite(n) ? n : null;
+      }
+    }
+    if (f.type === "datetime-local" && typeof v === "string") {
+      const t = v.trim();
+      if (!t) v = null;
+      else {
+        const d = new Date(t);
+        v = Number.isNaN(d.getTime()) ? null : d.toISOString();
       }
     }
     if (f.type === "checkbox") v = Boolean(v);
@@ -150,7 +162,10 @@ export function SimpleCrudPage({
   fixedValues,
   createInSheet = false,
   initialSheetOpen = false,
+  initialCreateForm,
+  omitNullKeys = false,
   dialogClassName,
+  rowExtraActions,
 }: {
   title: string;
   description?: string;
@@ -165,9 +180,19 @@ export function SimpleCrudPage({
   createInSheet?: boolean;
   /** Open the create dialog on mount (e.g. `?new=1` from dashboard). */
   initialSheetOpen?: boolean;
+  /** Defaults merged when opening the create dialog (client-only). */
+  initialCreateForm?: Record<string, unknown>;
+  /** Strip null/undefined keys before save so DB column defaults apply. */
+  omitNullKeys?: boolean;
   dialogClassName?: string;
+  /** Extra controls rendered per row (e.g. quick actions), after field summary. */
+  rowExtraActions?: (row: Record<string, unknown>) => ReactNode;
 }) {
-  const [form, setForm] = useState<Record<string, unknown>>({});
+  const [form, setForm] = useState<Record<string, unknown>>(() =>
+    createInSheet && initialSheetOpen && initialCreateForm
+      ? { ...initialCreateForm }
+      : {},
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [sheetOpen, setSheetOpen] = useState(
@@ -185,6 +210,14 @@ export function SimpleCrudPage({
   function startEdit(row: Record<string, unknown>) {
     setEditingId(String(row.id));
     const next: Record<string, unknown> = { ...row };
+    for (const f of fields) {
+      if (f.type === "datetime-local" && typeof next[f.key] === "string") {
+        const dt = new Date(next[f.key] as string);
+        if (!Number.isNaN(dt.getTime())) {
+          next[f.key] = format(dt, "yyyy-MM-dd'T'HH:mm");
+        }
+      }
+    }
     if (jsonKeys.length) {
       for (const k of jsonKeys) {
         if (next[k] != null) next[k] = JSON.stringify(next[k], null, 2);
@@ -203,7 +236,8 @@ export function SimpleCrudPage({
   }
 
   function openNewSheet() {
-    reset();
+    setEditingId(null);
+    setForm({ ...(initialCreateForm ?? {}) });
     setSheetOpen(true);
   }
 
@@ -215,10 +249,32 @@ export function SimpleCrudPage({
   function submit() {
     start(async () => {
       try {
-        const payload = {
+        for (const f of fields) {
+          if (!f.required) continue;
+          const raw = form[f.key];
+          if (raw === "" || raw == null) {
+            toast.error(`${f.label} is required.`);
+            return;
+          }
+          if (f.type === "number") {
+            const n = Number(raw);
+            if (!Number.isFinite(n)) {
+              toast.error(`${f.label} must be a valid number.`);
+              return;
+            }
+          }
+        }
+        let payload: Record<string, unknown> = {
           ...fixedValues,
           ...preparePayload(fields, form, jsonKeys),
         };
+        if (omitNullKeys) {
+          payload = Object.fromEntries(
+            Object.entries(payload).filter(
+              ([, val]) => val !== null && val !== undefined,
+            ),
+          );
+        }
         await upsertRow(table, editingId, payload, revalidatePaths);
         toast.success(editingId ? "Updated" : "Created");
         reset();
@@ -332,16 +388,33 @@ export function SimpleCrudPage({
                 className="space-y-2 rounded-lg border p-3 text-sm"
               >
                 <div className="grid gap-1 sm:grid-cols-2">
-                  {fields.slice(0, 8).map((f) => (
-                    <p key={f.key}>
-                      <span className="text-muted-foreground">{f.label}: </span>
-                      {f.key === "tags" && Array.isArray(r[f.key])
-                        ? (r[f.key] as string[]).join(", ")
-                        : String(r[f.key] ?? "—")}
-                    </p>
-                  ))}
+                  {fields.slice(0, 8).map((f) => {
+                    const val = r[f.key];
+                    let text: string;
+                    if (f.key === "tags" && Array.isArray(val)) {
+                      text = (val as string[]).join(", ");
+                    } else if (
+                      f.type === "datetime-local" &&
+                      val &&
+                      typeof val === "string"
+                    ) {
+                      const d = new Date(val);
+                      text = Number.isNaN(d.getTime())
+                        ? "—"
+                        : format(d, "MMM d, yyyy · h:mm a");
+                    } else {
+                      text = String(val ?? "—");
+                    }
+                    return (
+                      <p key={f.key}>
+                        <span className="text-muted-foreground">{f.label}: </span>
+                        {text}
+                      </p>
+                    );
+                  })}
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {rowExtraActions ? rowExtraActions(r) : null}
                   <Button
                     type="button"
                     size="sm"

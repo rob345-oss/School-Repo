@@ -13,26 +13,26 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { CommandPalette } from "@/components/app/command-palette";
 import { IronmanQuickAddMenu } from "@/components/app/ironman-quick-add-menu";
+import {
+  type WorkspaceChrome,
+  workspaceChromeFromPathname,
+} from "@/lib/workspace-from-path";
 import { useAppModeStore } from "@/store/app-mode-store";
 
-function WorkspaceSwitcher({
-  growthChrome,
-  ironmanChrome,
-}: {
-  growthChrome: boolean;
-  ironmanChrome: boolean;
-}) {
-  const mode = useAppModeStore((s) => s.mode);
+function WorkspaceSwitcher({ chrome }: { chrome: WorkspaceChrome }) {
   const setMode = useAppModeStore((s) => s.setMode);
   const router = useRouter();
 
   const pillSurface =
-    growthChrome || ironmanChrome ? "rounded-full" : "rounded-lg";
-  const pillBorder = growthChrome
-    ? "border-[var(--growth-surface-border)] bg-[var(--growth-surface)]"
-    : ironmanChrome
-      ? "border-[var(--im-surface-border)] bg-[var(--im-surface)]"
-      : "border border-border bg-muted/40";
+    chrome !== "default" ? "rounded-full" : "rounded-lg";
+  const pillBorder =
+    chrome === "growth"
+      ? "border-[var(--growth-surface-border)] bg-[var(--growth-surface)]"
+      : chrome === "ironman"
+        ? "border-[var(--im-surface-border)] bg-[var(--im-surface)]"
+        : chrome === "finance"
+          ? "border-[var(--fin-surface-border)] bg-[var(--fin-surface)]"
+          : "border border-border bg-muted/40";
 
   return (
     <div
@@ -46,20 +46,19 @@ function WorkspaceSwitcher({
     >
       <button
         type="button"
+        suppressHydrationWarning
         className={cn(
           "px-2 py-1.5 transition-all sm:px-2.5",
-          growthChrome || ironmanChrome ? "rounded-full" : "rounded-md",
-          mode === "school"
-            ? growthChrome
-              ? "bg-[var(--growth-ink)] text-white shadow-md dark:bg-white dark:text-[var(--growth-ink)]"
-              : ironmanChrome
-                ? "bg-[var(--im-ink)] text-white shadow-md dark:bg-white dark:text-[var(--im-ink)]"
-                : "bg-background text-foreground shadow-sm"
-            : growthChrome
+          chrome !== "default" ? "rounded-full" : "rounded-md",
+          chrome === "default"
+            ? "bg-background text-foreground shadow-sm"
+            : chrome === "growth"
               ? "text-[var(--growth-ink-muted)] hover:text-[var(--growth-ink)]"
-              : ironmanChrome
+              : chrome === "ironman"
                 ? "text-[var(--im-ink-muted)] hover:text-[var(--im-ink)]"
-                : "text-muted-foreground hover:text-foreground",
+                : chrome === "finance"
+                  ? "text-[var(--fin-ink-muted)] hover:text-[var(--fin-ink)]"
+                  : "text-muted-foreground hover:text-foreground",
         )}
         onClick={() => {
           setMode("school");
@@ -70,19 +69,16 @@ function WorkspaceSwitcher({
       </button>
       <button
         type="button"
+        suppressHydrationWarning
         className={cn(
           "px-2 py-1.5 transition-all sm:px-2.5",
-          growthChrome || ironmanChrome ? "rounded-full" : "rounded-md",
-          mode === "growth"
-            ? growthChrome
-              ? "bg-gradient-to-r from-emerald-500/90 to-teal-600/90 text-white shadow-md shadow-teal-500/20"
-              : ironmanChrome
-                ? "bg-gradient-to-r from-emerald-500/90 to-teal-600/90 text-white shadow-md shadow-teal-500/25"
-                : "bg-background text-foreground shadow-sm"
-            : growthChrome
-              ? "text-[var(--growth-ink-muted)] hover:text-[var(--growth-ink)]"
-              : ironmanChrome
-                ? "text-[var(--im-ink-muted)] hover:text-[var(--im-ink)]"
+          chrome !== "default" ? "rounded-full" : "rounded-md",
+          chrome === "growth"
+            ? "bg-gradient-to-r from-emerald-500/90 to-teal-600/90 text-white shadow-md shadow-teal-500/20"
+            : chrome === "ironman"
+              ? "text-[var(--im-ink-muted)] hover:text-[var(--im-ink)]"
+              : chrome === "finance"
+                ? "text-[var(--fin-ink-muted)] hover:text-[var(--fin-ink)]"
                 : "text-muted-foreground hover:text-foreground",
         )}
         onClick={() => {
@@ -94,17 +90,16 @@ function WorkspaceSwitcher({
       </button>
       <button
         type="button"
+        suppressHydrationWarning
         className={cn(
           "px-2 py-1.5 transition-all sm:px-2.5",
-          growthChrome || ironmanChrome ? "rounded-full" : "rounded-md",
-          mode === "ironman"
-            ? growthChrome || ironmanChrome
-              ? "bg-gradient-to-r from-orange-500/92 to-amber-600/92 text-white shadow-md shadow-orange-500/25"
-              : "bg-background text-foreground shadow-sm"
-            : growthChrome
+          chrome !== "default" ? "rounded-full" : "rounded-md",
+          chrome === "ironman"
+            ? "bg-gradient-to-r from-orange-500/92 to-amber-600/92 text-white shadow-md shadow-orange-500/25"
+            : chrome === "growth"
               ? "text-[var(--growth-ink-muted)] hover:text-[var(--growth-ink)]"
-              : ironmanChrome
-                ? "text-[var(--im-ink-muted)] hover:text-[var(--im-ink)]"
+              : chrome === "finance"
+                ? "text-[var(--fin-ink-muted)] hover:text-[var(--fin-ink)]"
                 : "text-muted-foreground hover:text-foreground",
         )}
         onClick={() => {
@@ -113,6 +108,27 @@ function WorkspaceSwitcher({
         }}
       >
         Ironman
+      </button>
+      <button
+        type="button"
+        suppressHydrationWarning
+        className={cn(
+          "px-2 py-1.5 transition-all sm:px-2.5",
+          chrome !== "default" ? "rounded-full" : "rounded-md",
+          chrome === "finance"
+            ? "bg-gradient-to-r from-indigo-500/92 to-violet-600/92 text-white shadow-md shadow-indigo-500/25"
+            : chrome === "growth"
+              ? "text-[var(--growth-ink-muted)] hover:text-[var(--growth-ink)]"
+              : chrome === "ironman"
+                ? "text-[var(--im-ink-muted)] hover:text-[var(--im-ink)]"
+                : "text-muted-foreground hover:text-foreground",
+        )}
+        onClick={() => {
+          setMode("finance");
+          router.push("/finance");
+        }}
+      >
+        Finance
       </button>
     </div>
   );
@@ -125,6 +141,8 @@ export function AppHeader({
 }) {
   const growthChrome = currentPath.startsWith("/growth");
   const ironmanChrome = currentPath.startsWith("/ironman");
+  const financeChrome = currentPath.startsWith("/finance");
+  const workspaceChrome = workspaceChromeFromPathname(currentPath);
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
   const [cmdOpen, setCmdOpen] = React.useState(false);
@@ -154,7 +172,9 @@ export function AppHeader({
             "growth-header growth-os-root h-[3.25rem] border-[var(--growth-surface-border)]",
           ironmanChrome &&
             "ironman-header ironman-cc-root h-[3.25rem] border-[var(--im-surface-border)]",
-          !growthChrome && !ironmanChrome && "bg-background/80",
+          financeChrome &&
+            "finance-header finance-os-root h-[3.25rem] border-[var(--fin-surface-border)]",
+          !growthChrome && !ironmanChrome && !financeChrome && "bg-background/80",
         )}
       >
         <Button
@@ -173,10 +193,7 @@ export function AppHeader({
           </SheetContent>
         </Sheet>
 
-        <WorkspaceSwitcher
-          growthChrome={growthChrome}
-          ironmanChrome={ironmanChrome}
-        />
+        <WorkspaceSwitcher chrome={workspaceChrome} />
 
         <div className="relative hidden max-w-md flex-1 md:block">
           <Search
@@ -186,11 +203,14 @@ export function AppHeader({
                 ? "text-[var(--growth-ink-muted)]"
                 : ironmanChrome
                   ? "text-[var(--im-ink-muted)]"
-                  : "text-muted-foreground",
+                  : financeChrome
+                    ? "text-[var(--fin-ink-muted)]"
+                    : "text-muted-foreground",
             )}
           />
           <Input
             readOnly
+            suppressHydrationWarning
             onClick={() => setCmdOpen(true)}
             placeholder="Search or jump to… (⌘K)"
             className={cn(
@@ -199,6 +219,8 @@ export function AppHeader({
                 "rounded-full border-[var(--growth-surface-border)] bg-[var(--growth-surface)] text-[var(--growth-ink)] placeholder:text-[var(--growth-ink-muted)]",
               ironmanChrome &&
                 "rounded-full border-[var(--im-surface-border)] bg-[var(--im-surface)] text-[var(--im-ink)] placeholder:text-[var(--im-ink-muted)]",
+              financeChrome &&
+                "rounded-full border-[var(--fin-surface-border)] bg-[var(--fin-surface)] text-[var(--fin-ink)] placeholder:text-[var(--fin-ink-muted)]",
             )}
           />
         </div>
@@ -232,6 +254,17 @@ export function AppHeader({
             <div className="flex items-center">
               <IronmanQuickAddMenu />
             </div>
+          ) : financeChrome ? (
+            <Link
+              href="/finance/transactions?create=1"
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "sm" }),
+                "hidden gap-2 sm:inline-flex rounded-full border-[var(--fin-surface-border)] bg-[var(--fin-surface)] text-[var(--fin-ink)] shadow-sm backdrop-blur-sm hover:bg-[var(--fin-surface)]",
+              )}
+            >
+              <Plus className="size-4" />
+              Add transaction
+            </Link>
           ) : (
             <Link
               href={growthChrome ? "/growth/capture" : "/notes/new"}

@@ -3,8 +3,11 @@ import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/server";
-import { createServiceRoleClient } from "@/lib/supabase/service-role";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getDevUserId, isAuthDisabled } from "@/lib/auth-mode";
+
+/** Used only in development when no real user id is configured. */
+const FALLBACK_DEV_USER_ID = "00000000-0000-4000-8000-000000000001";
 
 function buildDevUserStub(id: string, email?: string | null): User {
   const now = new Date().toISOString();
@@ -33,12 +36,15 @@ const resolveDevUser = cache(async (): Promise<User> => {
 
   const email = process.env.AUTH_DEV_EMAIL?.trim();
   if (!email) {
+    if (process.env.NODE_ENV === "development") {
+      return buildDevUserStub(FALLBACK_DEV_USER_ID);
+    }
     throw new Error(
-      "Auth disabled: set NEXT_PUBLIC_AUTH_DEV_USER_ID or AUTH_DEV_EMAIL in .env.local."
+      "Auth disabled: set NEXT_PUBLIC_AUTH_DEV_USER_ID or AUTH_DEV_EMAIL in .env.local.",
     );
   }
 
-  const admin = createServiceRoleClient();
+  const admin = createAdminClient();
   let page = 1;
   const perPage = 200;
   while (page <= 10) {
@@ -53,7 +59,7 @@ const resolveDevUser = cache(async (): Promise<User> => {
   }
 
   throw new Error(
-    `Auth disabled: no Supabase user found with email "${email}". Sign up once, then retry.`
+    `Auth disabled: no Supabase user found with email "${email}". Sign up once, then retry.`,
   );
 });
 
@@ -68,7 +74,7 @@ async function ensureSessionUser(
 
 export async function requireUser() {
   if (isAuthDisabled()) {
-    const supabase = createServiceRoleClient();
+    const supabase = createAdminClient();
     const user = await resolveDevUser();
     return { supabase, user };
   }
@@ -81,7 +87,7 @@ export async function requireUser() {
 
 export async function getCurrentUser() {
   if (isAuthDisabled()) {
-    const supabase = createServiceRoleClient();
+    const supabase = createAdminClient();
     const user = await resolveDevUser();
     return { supabase, user };
   }

@@ -21,11 +21,19 @@ const field =
 
 export default async function GrowthBusinessPage() {
   const { supabase, user } = await requireUser();
-  const { data: ideas } = await supabase
+  const { data: ideas, error: ideasError } = await supabase
     .from("business_ideas")
     .select("id, title, problem, solution, notes, status, created_at")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
+
+  if (ideasError) {
+    throw new Error(
+      `Could not load business ideas: ${ideasError.message} (${ideasError.code})`,
+    );
+  }
+
+  const ideasList = ideas ?? [];
 
   return (
     <div className="space-y-10">
@@ -67,12 +75,12 @@ export default async function GrowthBusinessPage() {
       </GrowthPanel>
 
       <div className="space-y-4">
-        {!ideas?.length ? (
+        {!ideasList.length ? (
           <p className="text-sm text-[var(--growth-ink-muted)]">
             Capture the next thing that won&apos;t leave your head.
           </p>
         ) : (
-          ideas.map((idea) => (
+          ideasList.map((idea) => (
             <GrowthPanel key={idea.id} padding="md">
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <h3 className="text-lg font-semibold tracking-tight text-[var(--growth-ink)]">

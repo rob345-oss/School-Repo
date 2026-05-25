@@ -15,7 +15,7 @@ export async function createGoal(formData: FormData) {
     target_date: target || null,
     notes: String(formData.get("notes") ?? "") || null,
   });
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   revalidatePath("/growth/goals");
   revalidatePath("/growth");
   revalidatePath("/growth/insights");
@@ -27,7 +27,7 @@ export async function setGoalStatus(
 ) {
   const { supabase } = await requireUser();
   const { error } = await supabase.from("goals").update({ status }).eq("id", id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   revalidatePath("/growth/goals");
   revalidatePath("/growth/insights");
 }
@@ -35,6 +35,6 @@ export async function setGoalStatus(
 export async function deleteGoal(id: string) {
   const { supabase } = await requireUser();
   const { error } = await supabase.from("goals").delete().eq("id", id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   revalidatePath("/growth/goals");
 }

@@ -13,7 +13,10 @@ export type CalendarEventType =
   | "exam"
   | "deadline"
   | "study"
-  | "reminder";
+  | "reminder"
+  | "personal"
+  | "appointment"
+  | "focus";
 export type ResearchBucket = "useful" | "maybe" | "not_useful";
 export type TimelineMode = "history" | "study";
 export type BookStatus = "not_started" | "reading" | "finished";
@@ -482,9 +485,568 @@ export interface Database {
         > & { id?: string };
         Update: Partial<Database["public"]["Tables"]["templates"]["Insert"]>;
       };
+      finance_accounts: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          type: string;
+          institution: string | null;
+          currency: string;
+          current_balance: string;
+          starting_balance: string;
+          notes: string | null;
+          is_archived: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_accounts"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_accounts"]["Insert"]>;
+      };
+      finance_categories: {
+        Row: {
+          id: string;
+          user_id: string;
+          parent_id: string | null;
+          name: string;
+          group_key: string;
+          sort_order: number;
+          is_archived: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_categories"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_categories"]["Insert"]>;
+      };
+      finance_transactions: {
+        Row: {
+          id: string;
+          user_id: string;
+          account_id: string;
+          category_id: string | null;
+          merchant_id: string | null;
+          transfer_pair_id: string | null;
+          counterparty_account_id: string | null;
+          occurred_on: string;
+          description: string;
+          merchant_label: string | null;
+          amount: string;
+          type: string;
+          notes: string | null;
+          receipt_attachment_url: string | null;
+          is_recurring: boolean;
+          tax_relevant: boolean;
+          cleared_status: string;
+          source: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_transactions"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_transactions"]["Insert"]>;
+      };
+      finance_merchants: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          normalized_name: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_merchants"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_merchants"]["Insert"]>;
+      };
+      finance_budgets: {
+        Row: {
+          id: string;
+          user_id: string;
+          period_start: string;
+          period_end: string;
+          rollover_enabled: boolean;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_budgets"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_budgets"]["Insert"]>;
+      };
+      finance_budget_categories: {
+        Row: {
+          id: string;
+          user_id: string;
+          budget_id: string;
+          category_id: string;
+          target_amount: string;
+          rollover_amount: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_budget_categories"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<
+          Database["public"]["Tables"]["finance_budget_categories"]["Insert"]
+        >;
+      };
+      finance_recurring_payments: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          amount: string;
+          frequency: string;
+          next_due_on: string | null;
+          category_id: string | null;
+          account_id: string | null;
+          auto_pay: boolean;
+          reminder_days_before: number | null;
+          is_canceled: boolean;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_recurring_payments"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<
+          Database["public"]["Tables"]["finance_recurring_payments"]["Insert"]
+        >;
+      };
+      finance_subscriptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          service_name: string;
+          monthly_equivalent: string;
+          billing_frequency: string;
+          next_billing_on: string | null;
+          category_id: string | null;
+          cancellation_url: string | null;
+          importance_rating: number | null;
+          usage_rating: number | null;
+          status: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_subscriptions"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_subscriptions"]["Insert"]>;
+      };
+      finance_savings_goals: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          target_amount: string;
+          current_amount: string;
+          target_date: string | null;
+          linked_account_id: string | null;
+          priority: number;
+          status: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_savings_goals"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_savings_goals"]["Insert"]>;
+      };
+      finance_debts: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          kind: string;
+          original_balance: string;
+          current_balance: string;
+          interest_rate: string | null;
+          minimum_payment: string | null;
+          due_day: number | null;
+          payoff_strategy: string;
+          linked_account_id: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_debts"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_debts"]["Insert"]>;
+      };
+      finance_receipts: {
+        Row: {
+          id: string;
+          user_id: string;
+          file_url: string;
+          vendor: string | null;
+          transaction_id: string | null;
+          amount: string | null;
+          receipt_on: string | null;
+          notes: string | null;
+          tax_relevant: boolean;
+          uploaded_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_receipts"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_receipts"]["Insert"]>;
+      };
+      finance_reviews: {
+        Row: {
+          id: string;
+          user_id: string;
+          period: string;
+          period_start: string;
+          period_end: string;
+          notes: string | null;
+          spending_observations: string | null;
+          action_items: string | null;
+          is_completed: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_reviews"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_reviews"]["Insert"]>;
+      };
+      finance_review_items: {
+        Row: {
+          id: string;
+          user_id: string;
+          review_id: string;
+          label: string;
+          sort_order: number;
+          is_done: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_review_items"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_review_items"]["Insert"]>;
+      };
+      finance_import_batches: {
+        Row: {
+          id: string;
+          user_id: string;
+          source_provider: string;
+          external_item_id: string | null;
+          file_name: string | null;
+          status: string;
+          raw_meta: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_import_batches"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_import_batches"]["Insert"]>;
+      };
+      finance_imported_transactions: {
+        Row: {
+          id: string;
+          user_id: string;
+          batch_id: string;
+          occurred_on: string | null;
+          description: string | null;
+          amount: string | null;
+          raw_payload: Json;
+          match_status: string;
+          duplicate_of_transaction_id: string | null;
+          matched_transaction_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_imported_transactions"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<
+          Database["public"]["Tables"]["finance_imported_transactions"]["Insert"]
+        >;
+      };
+      finance_tags: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          color: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_tags"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_tags"]["Insert"]>;
+      };
+      finance_transaction_tags: {
+        Row: {
+          transaction_id: string;
+          tag_id: string;
+          user_id: string;
+          created_at: string;
+        };
+        Insert: Database["public"]["Tables"]["finance_transaction_tags"]["Row"];
+        Update: Partial<
+          Database["public"]["Tables"]["finance_transaction_tags"]["Insert"]
+        >;
+      };
+      finance_transaction_splits: {
+        Row: {
+          id: string;
+          user_id: string;
+          transaction_id: string;
+          category_id: string;
+          amount: string;
+          notes: string | null;
+          tax_relevant: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_transaction_splits"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<
+          Database["public"]["Tables"]["finance_transaction_splits"]["Insert"]
+        >;
+      };
+      finance_audit_log: {
+        Row: {
+          id: string;
+          user_id: string;
+          entity_type: string;
+          entity_id: string;
+          action: string;
+          diff: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["finance_audit_log"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["finance_audit_log"]["Insert"]>;
+      };
+      business_build_profiles: {
+        Row: {
+          id: string;
+          user_id: string;
+          business_name: string;
+          stage: string;
+          strategic_notes: string | null;
+          top_priority: string | null;
+          biggest_blocker: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["business_build_profiles"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<
+          Database["public"]["Tables"]["business_build_profiles"]["Insert"]
+        >;
+      };
+      business_build_tasks: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          description: string | null;
+          category: string;
+          status: string;
+          priority: string;
+          owner: string | null;
+          start_date: string | null;
+          target_date: string | null;
+          completion_percent: number;
+          notes: string | null;
+          related_links: Json;
+          blocker_notes: string | null;
+          kanban_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["business_build_tasks"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["business_build_tasks"]["Insert"]>;
+      };
+      business_distribution_channels: {
+        Row: {
+          id: string;
+          user_id: string;
+          channel_kind: string;
+          channel_label: string | null;
+          strategy: string | null;
+          status: string;
+          priority: string;
+          target_audience: string | null;
+          experiment_hypothesis: string | null;
+          metric_tracked: string | null;
+          current_result: string | null;
+          next_action: string | null;
+          notes: string | null;
+          completion_percent: number;
+          kanban_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["business_distribution_channels"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<
+          Database["public"]["Tables"]["business_distribution_channels"]["Insert"]
+        >;
+      };
+      business_build_milestones: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          description: string | null;
+          milestone_type: string;
+          status: string;
+          due_date: string | null;
+          completion_percent: number;
+          success_criteria: string | null;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["business_build_milestones"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<
+          Database["public"]["Tables"]["business_build_milestones"]["Insert"]
+        >;
+      };
+      business_weekly_priorities: {
+        Row: {
+          id: string;
+          user_id: string;
+          week_start: string;
+          priority_1: string | null;
+          priority_2: string | null;
+          priority_3: string | null;
+          key_decision: string | null;
+          key_metric: string | null;
+          key_risk: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["business_weekly_priorities"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<
+          Database["public"]["Tables"]["business_weekly_priorities"]["Insert"]
+        >;
+      };
+      business_metrics: {
+        Row: {
+          id: string;
+          user_id: string;
+          metric_key: string;
+          value_numeric: string | null;
+          value_text: string | null;
+          recorded_on: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["business_metrics"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["business_metrics"]["Insert"]>;
+      };
+      business_experiments: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          hypothesis: string | null;
+          status: string;
+          metric_tracked: string | null;
+          current_result: string | null;
+          next_action: string | null;
+          notes: string | null;
+          distribution_channel_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["business_experiments"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["business_experiments"]["Insert"]>;
+      };
+      business_blockers: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          description: string | null;
+          is_resolved: boolean;
+          resolved_at: string | null;
+          product_task_id: string | null;
+          distribution_channel_id: string | null;
+          milestone_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["business_blockers"]["Row"],
+          "id" | "created_at" | "updated_at"
+        > & { id?: string };
+        Update: Partial<Database["public"]["Tables"]["business_blockers"]["Insert"]>;
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      finance_seed_my_categories: {
+        Args: Record<string, never>;
+        Returns: undefined;
+      };
+    };
     Enums: Record<string, never>;
   };
 }
